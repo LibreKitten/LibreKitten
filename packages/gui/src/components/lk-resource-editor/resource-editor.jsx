@@ -1,9 +1,10 @@
 import bindAll from 'lodash.bindall';
+import {FormattedMessage, injectIntl} from 'react-intl';
 import PropTypes from 'prop-types';
 import React from 'react';
 import {RenderedTarget} from 'scratch-vm';
 
-// import fileUploadIcon from '../components/action-menu/icon--file-upload.svg';
+import fileIcon from './icon--file.svg';
 
 import styles from './resource-editor.css';
 
@@ -82,10 +83,25 @@ class ResourceEditor extends React.Component {
                     resources={this.state.resources}
                     directories={this.props.directories}
                 />
-                <TextEditor
-                    content={this.state.openedResourceText}
-                    onEdit={this.handleFileEdit}
-                />
+                {this.state.openedResourceText === null ? (
+                    <div className={styles.noFileOpen}>
+                        <img
+                            src={fileIcon}
+                            aria-hidden
+                            draggable={false}
+                        />
+                        <FormattedMessage
+                            defaultMessage="You have not selected a resource yet. Select a resource to edit it."
+                            description="Message that displays when no resource is selected"
+                            id="lk.resources.fileIconAlt"
+                        />
+                    </div>
+                ) : (
+                    <TextEditor
+                        content={this.state.openedResourceText}
+                        onEdit={this.handleFileEdit}
+                    />
+                )}
             </div>
         );
     }
@@ -111,4 +127,4 @@ ResourceEditor.propTypes = {
     isRtl: PropTypes.bool
 };
 
-export default ResourceEditor;
+export default injectIntl(ResourceEditor);

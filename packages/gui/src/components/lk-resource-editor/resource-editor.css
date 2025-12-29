@@ -1,5 +1,6 @@
 @import "../../css/units.css";
 @import "../../css/colors.css";
+@import "../../css/filters.css";
 
 .flex-wrapper {
     display: flex;
@@ -17,6 +18,30 @@
 [dir='rtl'] .flex-wrapper {
     border-top-left-radius: $radius;
     border-bottom-left-radius: $radius;
+}
+
+.no-file-open {
+    width: 100%;
+    display: flex;
+
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 1rem;
+
+    border-left: 1px solid $ui-black-transparent;
+}
+
+.no-file-open span {
+    text-align: center;
+    padding: 0 1em;
+}
+
+.no-file-open img {
+    width: 20%;
+    filter: $filter-icon-black;
+    user-select: none;
 }
 
 .text-editor {
