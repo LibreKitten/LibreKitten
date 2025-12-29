@@ -1,7 +1,10 @@
 import bindAll from 'lodash.bindall';
+import {defineMessages, injectIntl, intlShape} from 'react-intl';
 import PropTypes from 'prop-types';
 import React from 'react';
 import VM from 'scratch-vm';
+
+import {APP_NAME} from '../lib/brand.js';
 
 import {connect} from 'react-redux';
 import {setSpriteDirectories} from '../reducers/resources.js';
@@ -9,6 +12,24 @@ import {setSpriteDirectories} from '../reducers/resources.js';
 import ResourceEditor from '../components/lk-resource-editor/resource-editor.jsx';
 
 const sliceLastChar = str => str.slice(0, str.length - 1);
+const convertBufferToString = str => {
+    if (!(str instanceof ArrayBuffer)) return '';
+    try {
+        return new TextDecoder().decode(str);
+    } catch {
+        return '';
+    }
+};
+
+const alertMessages = defineMessages({
+    corruptOrInvalidFile: {
+        id: 'lk.resources.corruptOrInvalidFile',
+        /* eslint-disable max-len */
+        defaultMessage: '"{path}" does not seem to be plain text; or it may be corrupt. Non-text files are currently not supported by {APP_NAME}. Do you want to attempt to import anyway?',
+        description: 'Message telling the user their file may be corrupt, or of binary type, which is not supported; it also asks the user if they want to import anyway. {PATH} is replaced with the file path when the program uses the message.'
+        /* eslint-enable max-len */
+    }
+});
 
 class ResourceTab extends React.Component {
     constructor (props) {
@@ -82,11 +103,18 @@ class ResourceTab extends React.Component {
         grant();
     }
 
-    handleFileCreate (grant, path /* content, bulk */) {
+    handleFileCreate (grant, path, content/* , bulk */) {
+        const convertedString = content instanceof ArrayBuffer ? convertBufferToString(content) : null;
+        if (convertedString && convertedString.includes('\uFFFD')) {
+            // eslint-disable-next-line no-alert
+            if (!confirm(this.props.intl.formatMessage(alertMessages.corruptOrInvalidFile, {APP_NAME, path}))) {
+                return;
+            }
+        }
         this.vm.addResource({
             name: path,
             mime: 'text/plain',
-            text: ''
+            text: convertedString ?? ''
         });
         grant();
     }
@@ -137,6 +165,8 @@ class ResourceTab extends React.Component {
 }
 
 ResourceTab.propTypes = {
+    intl: intlShape,
+
     directories: PropTypes.func,
     isRtl: PropTypes.bool,
     setSpriteDirectories: PropTypes.func,
@@ -152,7 +182,7 @@ const mapDispatchToProps = dispatch => ({
     setSpriteDirectories: (sprite, directories) => dispatch(setSpriteDirectories(sprite, directories))
 });
 
-export default connect(
+export default injectIntl(connect(
     mapStateToProps,
     mapDispatchToProps
-)(ResourceTab);
+)(ResourceTab));
