@@ -31,6 +31,8 @@ class FileTree extends React.Component {
             dirs: directories
         });
 
+        if (typeof this.props.openedResource === 'string') fileTree.select(this.props.openedResource);
+
         fileTree.addEventListener(`file:click`, ({detail}) => {
             const {grant, element, path} = detail;
             this.props.onFileClick(grant, element, path);
@@ -108,6 +110,7 @@ FileTree.propTypes = {
     onFileMove: PropTypes.func,
     onFileRename: PropTypes.func,
 
+    openedResource: PropTypes.string,
     resources: PropTypes.array,
     directories: PropTypes.array
 };

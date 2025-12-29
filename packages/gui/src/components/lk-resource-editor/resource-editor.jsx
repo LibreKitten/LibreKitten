@@ -61,6 +61,8 @@ class ResourceEditor extends React.Component {
     }
 
     render () {
+        const openedResource = this.state.resources[this.state.openedResourceI];
+
         return (
             <div
                 className={styles.flexWrapper}
@@ -80,6 +82,7 @@ class ResourceEditor extends React.Component {
                     onFileMove={this.props.onFileMove}
                     onFileRename={this.props.onFileRename}
 
+                    openedResource={openedResource}
                     resources={this.state.resources}
                     directories={this.props.directories}
                 />
