@@ -73,14 +73,24 @@
     overflow-y: auto;
 }
 
+.file-tree-container {
+    display: flex;
+    width: 15rem;
+    flex-direction: column;
+    flex-grow: 1;
+    flex-shrink: 0;
+    background: $ui-tertiary;
+}
+
 .file-tree {
     --line-height: 1.875em;
 
     display: block;
-    width: 15rem;
-    height: 100%;
-    background: $ui-tertiary;
+    height: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
     padding: 0.25rem !important;
+    overflow: auto;
 }
 
 .file-tree [class~='buttons'] {

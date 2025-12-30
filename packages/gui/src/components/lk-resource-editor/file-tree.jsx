@@ -86,7 +86,7 @@ class FileTree extends React.Component {
 
     render () {
         return (
-            <Box>
+            <Box className={styles.fileTreeContainer}>
                 <file-tree
                     class={styles.fileTree}
                     ref={this.fileTreeRef}
