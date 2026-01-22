@@ -75,7 +75,7 @@
 
 .file-tree-container {
     display: flex;
-    width: 15rem;
+    width: 17.5rem;
     flex-direction: column;
     flex-grow: 1;
     flex-shrink: 0;
@@ -89,14 +89,20 @@
     height: 0;
     flex-grow: 1;
     flex-shrink: 1;
-    padding: 0.25rem !important;
-    overflow: auto;
+    padding: calc($space / 2) !important;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
 .file-tree [class~='buttons'] {
     display: inline-flex;
     flex-direction: row;
     gap: 0.15rem;
+}
+
+.file-tree dir-entry[path='.'] > [class~='buttons'] {
+    justify-content: end;
+    width: 100%
 }
 
 .file-tree [class~='buttons'] button {
@@ -116,11 +122,16 @@
 }
 
 .file-tree dir-entry file-entry, .file-tree dir-entry:not([path='.']) {
-    margin: 0.25rem 0 0 auto;
-    padding: 0 0 0 var(--indent);
+    border-radius: calc($radius / 1.5);
+    margin: $space 0 0 auto;
+    padding: 0 0 calc($space / 1.5) var(--indent);
     &:nth-child(4) {
-        margin-top: 0.125rem;
+        margin-top: $space;
     }
+}
+
+.file-tree dir-entry[path='.'] > file-entry, .file-tree dir-entry[path='.'] > dir-entry {
+    padding-left: calc($space / 1.5);
 }
 
 .file-tree dir-entry[path='.'] [class~='icon'] {
@@ -129,6 +140,13 @@
 
 .file-tree entry-heading {
     margin-right: 0.25em;
+    overflow-x: hidden;
+    text-overflow: ellipsis;
+    max-width: 12.5em;
+}
+
+.file-tree dir-entry > entry-heading  {
+    max-width: 6.375rem;
 }
 
 [dir='ltr'] .file-tree entry-heading {
