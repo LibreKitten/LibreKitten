@@ -122,11 +122,21 @@
 }
 
 .file-tree dir-entry file-entry, .file-tree dir-entry:not([path='.']) {
+    display: grid;
+    /* Col 1: Name (shrinks), Col 2: Buttons (fixed) */
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-content: start;
+
+    white-space: nowrap;
     border-radius: calc($radius / 1.5);
     margin: $space 0 0 auto;
     padding: 0 0 calc($space / 1.5) var(--indent);
+
     &:nth-child(4) {
         margin-top: $space;
+    }
+    &[class~='buttons'] {
+        display: inline-flex;
     }
 }
 
@@ -139,14 +149,18 @@
 }
 
 .file-tree entry-heading {
-    margin-right: 0.25em;
-    overflow-x: hidden;
+    grid-column: 1;
+    white-space: nowrap;
+    overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 12.5em;
+    min-width: 0;
+    margin-right: 0.25em;
 }
 
-.file-tree dir-entry > entry-heading  {
-    max-width: 6.375rem;
+/* 3. The Nested Content: Force it to start on a new row and span both columns */
+/* This targets any files or sub-folders inside a folder */
+.file-tree dir-entry > :not(entry-heading):not([class~='buttons']) {
+    grid-column: 1 / span 2;
 }
 
 [dir='ltr'] .file-tree entry-heading {
