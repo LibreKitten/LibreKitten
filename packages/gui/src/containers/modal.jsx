@@ -25,6 +25,7 @@ class Modal extends React.Component {
             mayRenderInner: false,
             pressingOutside: false
         };
+        this.closeQueued = false;
         this.addEventListeners();
         /** @type {React.RefObject<HTMLDialogElement>} */
         this.dialogRef = null;
@@ -91,7 +92,12 @@ class Modal extends React.Component {
         history.replaceState(state, this.id, null);
     }
     onRequestClose () {
-        this.dialogRef.close();
+        if (this.closeQueued) {
+            this.closeQueued = false;
+            return;
+        }
+        this.closeQueued = true;
+        this.dialogRef.requestClose();
         this.props.onRequestClose();
     }
     render () {
