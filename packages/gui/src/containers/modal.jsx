@@ -36,6 +36,10 @@ class Modal extends React.Component {
         this.pushHistory(this.id, (history.state === null || history.state !== this.id));
 
         // lk: Bind dialog events.
+        this.dialogRef.addEventListener('cancel', e => {
+            e.preventDefault();
+            this.onRequestClose();
+        });
         this.dialogRef.addEventListener('close', () => this.props.onRequestClose());
         this.dialogRef.addEventListener('pointerdown', e => {
             if (e.target === this.dialogRef) {
