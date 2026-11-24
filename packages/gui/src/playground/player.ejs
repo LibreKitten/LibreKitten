@@ -8,6 +8,9 @@
     <title><%= htmlWebpackPlugin.options.title %></title>
     <link rel="icon" href="<%= htmlWebpackPlugin.options.root %>images/librekitten-colour.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="<%= htmlWebpackPlugin.options.root %>images/apple-touch-icon.png">
+    <% if (htmlWebpackPlugin.options.trackerId !== '') { %>
+      <script src="https://cdn.counter.dev/script.js" data-id="<%= htmlWebpackPlugin.options.trackerId %>" data-utcoffset="10"></script>
+    <% } %>
     <% 
       [
         require('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'),
@@ -46,8 +49,12 @@
       .splash-screen[hidden] {
         display: none;
       }
-      .splash-screen[data-theme="dark"] {
+      .splash-screen[data-theme="dark"]{
         background-color: #333;
+        color: white;
+      }
+      .splash-screen[data-theme="dark-modern"]{
+        background-color: #1c1c1c;
         color: white;
       }
       .splash-screen[data-theme="light-modern"] {
@@ -67,7 +74,8 @@
         height: 128px;
         animation: splash-spinner 0.75s infinite alternate ease-in-out;
       }
-      .splash-screen[data-theme="light-modern"] .splash-spinner::after {
+      .splash-screen[data-theme="light-modern"] .splash-spinner::after,
+      .splash-screen[data-theme="dark-modern"] .splash-spinner::after {
         background-image: url('/images/librekitten-colour.svg');
       }
       @keyframes splash-spinner {
@@ -146,6 +154,8 @@
           theme = 'dark';
         } else if (themeSetting === 'light-modern') {
           theme = 'light-modern';
+        } else if (themeSetting === 'dark-modern') {
+          theme = 'dark-modern';
         } else if (themeSetting) {
           try {
             var parsed = JSON.parse(themeSetting);
@@ -161,7 +171,8 @@
             if (
               parsed.gui === 'dark' ||
               parsed.gui === 'light' ||
-              parsed.gui === 'light-modern'
+              parsed.gui === 'light-modern' ||
+              parsed.gui === 'dark-modern'
             ) {
               theme = parsed.gui;
             }
@@ -171,12 +182,12 @@
         }
 
         if (!theme) {
-          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light-modern';
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark-modern' : 'light-modern';
         }
 
         var splash = document.querySelector('.spash-waiting-for-js');
         splash.setAttribute('data-theme', theme);
-        if (!(theme === 'light-modern' || theme === 'dark')) {
+        if (!(theme === 'light-modern' || theme === 'dark' || theme === 'dark-modern')) {
             splash.style.backgroundColor = accent;
             splash.style.color = 'white';
         }
@@ -200,8 +211,12 @@
         splashReset.onclick = function () {
           splashReset.disabled = true;
           function hardRefresh() {
-            var search = location.search.replace(/[?&]nocache=\d+/, '');
-            location.replace(location.pathname + search + (search ? '&' : '?') + 'nocache=' + Math.floor(Math.random() * 100000));
+            var search = location.search.replace(/[?&]nocache=[\d.]+(?=$|&)/, '');
+            // This is a functional cookie used so that we respond with Clear-Site-Data just once. No tracking.
+            // Can't use nocache parameter to trigger this because people might accidentally bookmark that, and
+            // then we would be clearing their cache on every visit.
+            document.cookie = 'tw_clear_cache_once=1; max-age=60; path=/; samesite=strict; secure';
+            location.replace(location.pathname + search + (search ? '&' : '?') + 'nocache=' + Math.floor(Math.random() * 10000000));
           }
           if ('serviceWorker' in navigator) {
             setTimeout(hardRefresh, 5000);

@@ -1,56 +1,55 @@
 // TW Snapshot
-// Input SHA-256: 1446684578b41ff41cf29fbe14696ef717cca636e8d46babd7d9dec6df723a33
+// Input SHA-256: d8096fc8134b8ae8e489866d8c9aa134368d8c05b9d090c14ba3c8b56713d7af
 
 // Sprite1 script
 (function factoryXYZ(thread) { const target = thread.target; const runtime = target.runtime; const stage = runtime.getTargetForStage();
-const b0 = runtime.getOpcodeFunction("looks_say");
 return function* genXYZ () {
-yield* executeInCompatibilityLayer({"MESSAGE":"plan 15",}, b0, false, false, "p", null);
+runtime.ext_scratch3_looks._say("plan 15", target);
 if (compareEqual(tan(0), 0)) {
-yield* executeInCompatibilityLayer({"MESSAGE":"pass 0",}, b0, false, false, "O", null);
+runtime.ext_scratch3_looks._say("pass 0", target);
 }
-if (((tan(90) || 0) === Infinity)) {
-yield* executeInCompatibilityLayer({"MESSAGE":"pass 90",}, b0, false, false, "G", null);
+if ((toNotNaN(tan(90)) === Infinity)) {
+runtime.ext_scratch3_looks._say("pass 90", target);
 }
 if (compareEqual(tan(180), 0)) {
-yield* executeInCompatibilityLayer({"MESSAGE":"pass 180",}, b0, false, false, "I", null);
+runtime.ext_scratch3_looks._say("pass 180", target);
 }
-if (((tan(270) || 0) === -Infinity)) {
-yield* executeInCompatibilityLayer({"MESSAGE":"pass 270",}, b0, false, false, "K", null);
+if ((toNotNaN(tan(270)) === -Infinity)) {
+runtime.ext_scratch3_looks._say("pass 270", target);
 }
-if (compareEqual(tan(360), 0)) {
-yield* executeInCompatibilityLayer({"MESSAGE":"pass 360",}, b0, false, false, "M", null);
+if (((1 / toNotNaN(tan(360))) === Infinity)) {
+runtime.ext_scratch3_looks._say("pass 360", target);
 }
-if (((tan(450) || 0) === Infinity)) {
-yield* executeInCompatibilityLayer({"MESSAGE":"pass 450",}, b0, false, false, "Q", null);
+if ((toNotNaN(tan(450)) === Infinity)) {
+runtime.ext_scratch3_looks._say("pass 450", target);
 }
 if (compareEqual(tan(540), 0)) {
-yield* executeInCompatibilityLayer({"MESSAGE":"pass 540",}, b0, false, false, "S", null);
+runtime.ext_scratch3_looks._say("pass 540", target);
 }
-if (((tan(630) || 0) === -Infinity)) {
-yield* executeInCompatibilityLayer({"MESSAGE":"pass 630",}, b0, false, false, "U", null);
+if ((toNotNaN(tan(630)) === -Infinity)) {
+runtime.ext_scratch3_looks._say("pass 630", target);
 }
 if (compareEqual(tan(720), 0)) {
-yield* executeInCompatibilityLayer({"MESSAGE":"pass 720",}, b0, false, false, "W", null);
+runtime.ext_scratch3_looks._say("pass 720", target);
 }
-if (((tan(810) || 0) === Infinity)) {
-yield* executeInCompatibilityLayer({"MESSAGE":"pass 810",}, b0, false, false, "Y", null);
+if ((toNotNaN(tan(810)) === Infinity)) {
+runtime.ext_scratch3_looks._say("pass 810", target);
 }
-if (((tan(-90) || 0) === -Infinity)) {
-yield* executeInCompatibilityLayer({"MESSAGE":"pass -90",}, b0, false, false, "0", null);
+if ((toNotNaN(tan(-90)) === -Infinity)) {
+runtime.ext_scratch3_looks._say("pass -90", target);
 }
 if (compareEqual(tan(-180), 0)) {
-yield* executeInCompatibilityLayer({"MESSAGE":"pass -180",}, b0, false, false, "2", null);
+runtime.ext_scratch3_looks._say("pass -180", target);
 }
-if (((tan(-270) || 0) === Infinity)) {
-yield* executeInCompatibilityLayer({"MESSAGE":"pass -270",}, b0, false, false, "4", null);
+if ((toNotNaN(tan(-270)) === Infinity)) {
+runtime.ext_scratch3_looks._say("pass -270", target);
 }
 if (compareEqual(tan(-360), 0)) {
-yield* executeInCompatibilityLayer({"MESSAGE":"pass -360",}, b0, false, false, "6", null);
+runtime.ext_scratch3_looks._say("pass -360", target);
 }
-if (((tan(-450) || 0) === -Infinity)) {
-yield* executeInCompatibilityLayer({"MESSAGE":"pass -450",}, b0, false, false, "9", null);
+if ((toNotNaN(tan(-450)) === -Infinity)) {
+runtime.ext_scratch3_looks._say("pass -450", target);
 }
-yield* executeInCompatibilityLayer({"MESSAGE":"end",}, b0, false, false, "8", null);
+runtime.ext_scratch3_looks._say("end", target);
 retire(); return;
 }; })

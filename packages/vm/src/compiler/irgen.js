@@ -173,6 +173,30 @@ class ScriptTreeGenerator {
     }
 
     /**
+     * lk: Gets all inputs of a block, casts it to a certain type, and generathes the final inputs object.
+     * @param {*} parentBlock The parent Scratch block that contains the inputs.
+     * @param {InputType} type The type to cast all the inputs to.
+     * @param {boolean} preserveStrings Should the inputs keep the names of costumes and sounds at strings.
+     * @private
+     * @returns {Object} An object with all inputs as compiled input nodes to insert in an intermediate block.
+     */
+    mapAllInputsOfBlock (parentBlock, type, preserveStrings = false) {
+        const inputs = Object.create(null);
+        for (const [key, input] of Object.entries(parentBlock.inputs)) {
+            if (!input) continue;
+            const inputId = input.block;
+            const block = this.getBlockById(inputId);
+            if (!block) continue;
+
+            const intermediate = this.descendInput(block, preserveStrings).toType(type);
+            this.script.yields = this.script.yields || intermediate.yields;
+            inputs[key.toLowerCase()] = intermediate;
+        }
+
+        return inputs;
+    }
+
+    /**
      * Descend into a child input of a block. (eg. the input STRING of "length of ( )")
      * @param {*} parentBlock The parent Scratch block that contains the input.
      * @param {string} inputName The name of the input to descend into.
@@ -311,7 +335,7 @@ class ScriptTreeGenerator {
                 return new IntermediateInput(InputOpcode.LOOKS_COSTUME_NAME, InputType.STRING);
             }
         case 'looks_size':
-            return new IntermediateInput(InputOpcode.LOOKS_SIZE_GET, InputType.NUMBER_POS);
+            return new IntermediateInput(InputOpcode.LOOKS_SIZE_GET, InputType.NUMBER_POS | InputType.NUMBER_ZERO);
 
         case 'motion_direction':
             return new IntermediateInput(InputOpcode.MOTION_DIRECTION_GET, InputType.NUMBER_REAL);
@@ -371,6 +395,10 @@ class ScriptTreeGenerator {
                 left: this.descendInputOfBlock(block, 'STRING1').toType(InputType.STRING),
                 right: this.descendInputOfBlock(block, 'STRING2').toType(InputType.STRING)
             });
+        case 'operator_expandablejoin':
+            return new IntermediateInput(InputOpcode.OP_EXPANDABLE_JOIN, InputType.STRING,
+                this.mapAllInputsOfBlock(block, InputType.STRING)
+            );
         case 'operator_length':
             return new IntermediateInput(InputOpcode.OP_LENGTH, InputType.NUMBER_POS_INT | InputType.NUMBER_ZERO, {
                 string: this.descendInputOfBlock(block, 'STRING').toType(InputType.STRING)
@@ -569,6 +597,7 @@ class ScriptTreeGenerator {
             }
 
             if (object.isConstant('_stage_')) {
+                // We assume that the stage always exists, so these don't need to be able to return 0.
                 switch (property) {
                 case 'background #': // fallthrough for scratch 1.0 compatibility
                 case 'backdrop #':
@@ -577,6 +606,7 @@ class ScriptTreeGenerator {
                     return new IntermediateInput(InputOpcode.SENSING_OF_BACKDROP_NAME, InputType.STRING);
                 }
             } else {
+                // If the target sprite does not exist, these may all return 0, even the costume name one.
                 switch (property) {
                 case 'x position':
                     return new IntermediateInput(InputOpcode.SENSING_OF_POS_X, InputType.NUMBER, {object});
@@ -585,11 +615,11 @@ class ScriptTreeGenerator {
                 case 'direction':
                     return new IntermediateInput(InputOpcode.SENSING_OF_DIRECTION, InputType.NUMBER_REAL, {object});
                 case 'costume #':
-                    return new IntermediateInput(InputOpcode.SENSING_OF_COSTUME_NUMBER, InputType.NUMBER_POS_INT, {object});
+                    return new IntermediateInput(InputOpcode.SENSING_OF_COSTUME_NUMBER, InputType.NUMBER_POS_INT | InputType.NUMBER_ZERO, {object});
                 case 'costume name':
-                    return new IntermediateInput(InputOpcode.SENSING_OF_COSTUME_NAME, InputType.STRING, {object});
+                    return new IntermediateInput(InputOpcode.SENSING_OF_COSTUME_NAME, InputType.STRING | InputType.NUMBER_ZERO, {object});
                 case 'size':
-                    return new IntermediateInput(InputOpcode.SENSING_OF_SIZE, InputType.NUMBER_POS, {object});
+                    return new IntermediateInput(InputOpcode.SENSING_OF_SIZE, InputType.NUMBER_POS | InputType.NUMBER_ZERO, {object});
                 }
             }
 
@@ -641,7 +671,8 @@ class ScriptTreeGenerator {
                 const blockInfo = this.getBlockInfo(block.opcode);
                 if (blockInfo) {
                     const type = blockInfo.info.blockType;
-                    if (type === BlockType.REPORTER || type === BlockType.BOOLEAN) {
+                    // lk: Register our universal type in the compiler.
+                    if (type === BlockType.REPORTER || type === BlockType.BOOLEAN || type === BlockType.UNIVERSAL) {
                         return this.descendCompatLayerInput(block);
                     }
                 }
@@ -711,22 +742,45 @@ class ScriptTreeGenerator {
                 whenTrue: this.descendSubstack(block, 'SUBSTACK'),
                 whenFalse: this.descendSubstack(block, 'SUBSTACK2')
             });
-        case 'control_switch':
+        case 'control_switch': {
+            if (!this.blocks.validateSubstack(
+                block.id,
+                'SUBSTACK',
+                child => child.opcode === 'control_case' || child.opcode === 'control_default'
+            )) return new IntermediateStackBlock(StackOpcode.NOP);
+
             return new IntermediateStackBlock(StackOpcode.CONTROL_SWITCH, {
                 value: this.descendInputOfBlock(block, 'VALUE').toType(InputType.STRING),
                 cases: this.descendSubstack(block, 'SUBSTACK')
             });
-        case 'control_case':
+        }
+        // lk: If we don't no-op case blocks outside of a switch block, JS (and in extension, the compiler) will throw an error.
+        case 'control_case': {
+            const parentBlock = this.blocks.findParentBlock(block.id);
+            if (parentBlock === null || parentBlock.opcode !== 'control_switch') {
+                return new IntermediateStackBlock(StackOpcode.NOP);
+            }
             return new IntermediateStackBlock(StackOpcode.CONTROL_CASE, {
                 value: this.descendInputOfBlock(block, 'VALUE').toType(InputType.STRING),
                 whenMatched: this.descendSubstack(block, 'SUBSTACK')
             });
-        case 'control_default':
+        }
+        case 'control_default': {
+            const parentBlock = this.blocks.findParentBlock(block.id);
+            if (parentBlock === null || parentBlock.opcode !== 'control_switch') {
+                return new IntermediateStackBlock(StackOpcode.NOP);
+            }
             return new IntermediateStackBlock(StackOpcode.CONTROL_DEFAULT, {
                 whenNoMatches: this.descendSubstack(block, 'SUBSTACK')
             });
-        case 'control_break':
+        }
+        case 'control_break': {
+            const breakableBlocks = this.runtime.getBreakableBlocksRegExp();
+            const parentBlock = this.blocks.findParentBlockOfType(breakableBlocks, block.id);
+            if (parentBlock === null) return new IntermediateStackBlock(StackOpcode.NOP);
+
             return new IntermediateStackBlock(StackOpcode.CONTROL_BREAK);
+        }
         case 'control_repeat':
             return new IntermediateStackBlock(StackOpcode.CONTROL_REPEAT, {
                 times: this.descendInputOfBlock(block, 'TIMES').toType(InputType.NUMBER),
@@ -736,7 +790,7 @@ class ScriptTreeGenerator {
             // Dirty hack: automatically enable warp timer for this block if it uses timer
             // This fixes project that do things like "repeat until timer > 0.5"
             this.usesTimer = false;
-            const condition = this.descendInputOfBlock(block, 'CONDITION');
+            const condition = this.descendInputOfBlock(block, 'CONDITION').toType(InputType.BOOLEAN);
             const needsWarpTimer = this.usesTimer;
             return new IntermediateStackBlock(StackOpcode.CONTROL_WHILE, {
                 condition: new IntermediateInput(InputOpcode.OP_NOT, InputType.BOOLEAN, {
@@ -884,6 +938,10 @@ class ScriptTreeGenerator {
             return new IntermediateStackBlock(StackOpcode.LOOKS_BACKDROP_NEXT);
         case 'looks_nextcostume':
             return new IntermediateStackBlock(StackOpcode.LOOKS_COSTUME_NEXT);
+        case 'looks_say':
+            return new IntermediateStackBlock(StackOpcode.LOOKS_SAY, {
+                message: this.descendInputOfBlock(block, 'MESSAGE')
+            });
         case 'looks_seteffectto':
             return new IntermediateStackBlock(StackOpcode.LOOKS_EFFECT_SET, {
                 effect: block.fields.EFFECT.value.toLowerCase(),
@@ -902,6 +960,10 @@ class ScriptTreeGenerator {
         case 'looks_switchcostumeto':
             return new IntermediateStackBlock(StackOpcode.LOOKS_COSTUME_SET, {
                 costume: this.descendInputOfBlock(block, 'COSTUME', true)
+            });
+        case 'looks_think':
+            return new IntermediateStackBlock(StackOpcode.LOOKS_THINK, {
+                message: this.descendInputOfBlock(block, 'MESSAGE')
             });
 
         case 'motion_changexby':
@@ -1299,7 +1361,7 @@ class ScriptTreeGenerator {
         }
 
         // Create it locally...
-        const newVariable = new Variable(id, name, type, false);
+        const newVariable = Variable.create(id, name, type, false);
 
         // Intentionally not using newVariable.id so that this matches vanilla Scratch quirks regarding
         // handling of null variable IDs.
@@ -1311,7 +1373,7 @@ class ScriptTreeGenerator {
             // sprite.clones has all instances of this sprite including the original and all clones
             for (const clone of target.sprite.clones) {
                 if (!Object.prototype.hasOwnProperty.call(clone.variables, id)) {
-                    clone.variables[String(id)] = new Variable(id, name, type, false);
+                    clone.variables[String(id)] = Variable.createSibling(newVariable, id, name, type, false);
                 }
             }
         }
@@ -1533,7 +1595,7 @@ class IRGenerator {
         /** @type {Object.<string, IntermediateScript>} */
         this.procedures = {};
 
-        this.analyzedProcedures = [];
+        this.analyzedProcedures = new Set();
     }
 
     addProcedureDependencies (dependencies) {
@@ -1574,12 +1636,11 @@ class IRGenerator {
             const procedureData = this.procedures[procedureCode];
 
             // Analyze newly found procedures.
-            if (!this.analyzedProcedures.includes(procedureCode)) {
-                this.analyzedProcedures.push(procedureCode);
+            if (!this.analyzedProcedures.has(procedureCode)) {
+                this.analyzedProcedures.add(procedureCode);
                 if (this.analyzeScript(procedureData)) {
                     madeChanges = true;
                 }
-                this.analyzedProcedures.pop();
             }
 
             // If a procedure used by a script may yield, the script itself may yield.
@@ -1622,7 +1683,10 @@ class IRGenerator {
         }
 
         // Analyze scripts until no changes are made.
-        while (this.analyzeScript(entry));
+        while (this.analyzeScript(entry)) {
+            // Reset so all procedures get re-examined each pass.
+            this.analyzedProcedures = new Set();
+        }
 
         return new IntermediateRepresentation(entry, this.procedures);
     }

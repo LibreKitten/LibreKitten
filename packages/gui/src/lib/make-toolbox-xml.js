@@ -584,6 +584,7 @@ const sensing = function (isInitialSetup, isStage, targetId, colors) {
         ${blockSeparator}
         <block type="sensing_deltatime"/>
         ${blockSeparator}
+        <block id="online" type="sensing_online"/>
         <block type="sensing_username"/>
         ${categorySeparator}
     </category>
@@ -785,6 +786,7 @@ const operators = function (isInitialSetup, isStage, targetId, colors) {
                     </shadow>
                 </value>
             </block>
+            <block type="operator_expandablejoin"/>
             <block type="operator_letter_of">
                 <value name="LETTER">
                     <shadow type="math_whole_number">

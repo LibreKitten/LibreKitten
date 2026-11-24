@@ -6,7 +6,8 @@
  * Once you *think* you understand the function of the major classes, read the docs on
  * {@link WorkspaceQuerier._createTokenGroups} for some more specifics on the algorithm works,
  * and to achieve maximum enlightenment.
- *
+ * 
+ * lk: Added support for the Universal block type.
  * @author Tacodiva
  */
 
@@ -733,6 +734,8 @@ class TokenTypeBlock extends TokenType {
           strings.push(...blockPart.toLowerCase().split(" "));
         } else if (blockPart.type === BlockInputType.ENUM) {
           for (const enumValue of blockPart.values) {
+            if (this.stringForms.length >= WorkspaceQuerier.MAX_RESULTS) return;
+
             enumerateStringForms(
               partIdx + 1,
               [...strings, ...enumValue.string.toLowerCase().split(" ")],
@@ -749,6 +752,13 @@ class TokenTypeBlock extends TokenType {
     };
 
     enumerateStringForms();
+
+    if (this.stringForms.length >= WorkspaceQuerier.MAX_STRING_FORMS) {
+      console.warn(
+        "Warning: Block '" + this.block.id + "' has too many string forms. Search results may not be very good."
+      );
+      this.stringForms.length = 0;
+    }
   }
 
   /**
@@ -1164,7 +1174,12 @@ export default class WorkspaceQuerier {
   /**
    * The maximum number of tokens to find before giving up.
    */
-  static MAX_TOKENS = 10000;
+  static MAX_TOKENS = 100000;
+
+  /**
+   * The maximum number of string forms a block can have before we give up.
+   */
+  static MAX_STRING_FORMS = 500;
 
   /**
    * Indexes a workspace in preparation for querying it.
@@ -1208,12 +1223,12 @@ export default class WorkspaceQuerier {
       }
       ++query.resultCount;
       if (!limited && query.resultCount >= WorkspaceQuerier.MAX_RESULTS) {
-        console.log("Warning: Workspace query exceeded maximum result count.");
+        console.warn("Warning: Workspace query exceeded maximum result count.");
         limited = true;
       }
 
       if (!query.canCreateMoreTokens()) {
-        console.log("Warning: Workspace query exceeded maximum token count.");
+        console.warn("Warning: Workspace query exceeded maximum token count.");
         limited = true;
         break;
       }
@@ -1305,6 +1320,7 @@ export default class WorkspaceQuerier {
 
     this.tokenGroupRoundBlocks = new TokenProviderGroup(); // Round blocks like (() + ()) or (my variable)
     this.tokenGroupBooleanBlocks = new TokenProviderGroup(); // Boolean blocks like <not ()>
+    this.tokenGroupUniversalBlocks = new TokenProviderGroup(); // Boolean blocks like <not ()>
     this.tokenGroupStackBlocks = new TokenProviderGroup(); // Stackable blocks like `move (10) steps`
     this.tokenGroupHatBlocks = new TokenProviderGroup(); // Hat block like `when green flag clicked`
 
@@ -1313,6 +1329,8 @@ export default class WorkspaceQuerier {
     this.tokenGroupBoolean.inner.pushProviders([
       this.tokenGroupBooleanBlocks,
       new TokenTypeBrackets(this.tokenGroupBoolean),
+      // lk:
+      this.tokenGroupUniversalBlocks,
     ]);
     this.tokenGroupBoolean.inner.pushProviders([this.tokenGroupRoundBlocks], false);
 
@@ -1323,6 +1341,8 @@ export default class WorkspaceQuerier {
       this.tokenGroupRoundBlocks,
       this.tokenGroupBooleanBlocks,
       new TokenTypeBrackets(this.tokenGroupNumber),
+      // lk:
+      this.tokenGroupUniversalBlocks,
     ]);
 
     // Anything that fits into a string hole (Round blocks + Boolean blocks + String Literals + Brackets)
@@ -1332,6 +1352,8 @@ export default class WorkspaceQuerier {
       this.tokenGroupRoundBlocks,
       this.tokenGroupBooleanBlocks,
       new TokenTypeBrackets(this.tokenGroupString),
+      // lk:
+      this.tokenGroupUniversalBlocks,
     ]);
 
     // Anything that fits into a c shaped hole (Stackable blocks)
@@ -1344,6 +1366,8 @@ export default class WorkspaceQuerier {
       this.tokenGroupBooleanBlocks,
       this.tokenGroupRoundBlocks,
       this.tokenGroupHatBlocks,
+      // lk:
+      this.tokenGroupUniversalBlocks,
     ]);
   }
 
@@ -1386,6 +1410,9 @@ export default class WorkspaceQuerier {
         case BlockShape.Hat:
           this.tokenGroupHatBlocks.pushProviders([blockTokenType]);
           break;
+        // lk:
+        case BlockShape.Universal:
+          this.tokenGroupUniversalBlocks.pushProviders([blockTokenType]);
       }
     }
   }
@@ -1407,6 +1434,7 @@ export default class WorkspaceQuerier {
 
     this.tokenGroupBooleanBlocks = null;
     this.tokenGroupRoundBlocks = null;
+    this.tokenGroupUniversalBlocks = null;
     this.tokenGroupStackBlocks = null;
     this.tokenGroupHatBlocks = null;
     this.tokenGroupBoolean = null;
