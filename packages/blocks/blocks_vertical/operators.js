@@ -23,6 +23,7 @@ import '../core/blocks.js';
 import '../core/colours.js';
 import '../core/constants.js';
 import './vertical_extensions.js';
+import './lk_expandable_extensions.js';
 
 Blockly.Blocks.operators = Blockly.Blocks.operators || {};
 

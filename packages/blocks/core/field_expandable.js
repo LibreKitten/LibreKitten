@@ -4,13 +4,12 @@
  */
 'use strict';
 
-goog.provide('Blockly.FieldExpandable');
+import Blockly from '../core/blockly_namespace.js';
+import goog from '../closure-library/closure/goog/base.js';
 
-goog.require('Blockly.Field');
-goog.require('goog.dom');
-goog.require('goog.math.Size');
-goog.require('goog.userAgent');
-
+import './field.js';
+import '../closure-library/closure/goog/dom/dom.js';
+import '../closure-library/closure/goog/math/size.js';
 
 /**
  * Class for an expand or contract button on an expandable block.

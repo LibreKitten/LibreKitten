@@ -22,6 +22,7 @@ import Blockly from '../core/blockly_namespace.js';
 import '../core/blocks.js';
 import '../core/colours.js';
 import './vertical_extensions.js';
+import './lk_expandable_extensions.js';
 
 Blockly.Blocks.control = Blockly.Blocks.control || {};
 
