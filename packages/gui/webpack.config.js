@@ -84,6 +84,10 @@ const base = {
         // disableHostCheck: true,
         compress: true,
         port: process.env.PORT || wtConfig?.port || 8601,
+        headers: {
+            // Enable SharedArrayBuffer
+            'Document-Isolation-Policy': 'isolate-and-credentialless'
+        },
         // allows ROUTING_STYLE=wildcard to work properly
         historyApiFallback: {
             rewrites: [
