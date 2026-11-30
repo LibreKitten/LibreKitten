@@ -181,6 +181,9 @@ test('register multiple extensions in one script', async () => {
 
 test('extension error results in rejection', async () => {
     const vm = new VirtualMachine();
+    // lk: Since this test uses a mocked iframe, test in forced browser mode.
+    vm.runtime.testing.forceBrowserMode = true;
+
     // The script will not load successfully
     await assert.rejects(
         UnsandboxedExtensionRunner.load('https://turbowarp.org/404.js', vm),
@@ -190,6 +193,9 @@ test('extension error results in rejection', async () => {
 
 test('error thrown by script before registering results in rejection', async () => {
     const vm = new VirtualMachine();
+    // lk: Since this test uses a mocked iframe, test in forced browser mode.
+    vm.runtime.testing.forceBrowserMode = true;
+
     setScript('https://turbowarp.org/throws.js', () => {
         throw new TypeError('Something went wrong');
     });
@@ -215,6 +221,9 @@ test('error thrown by script before registering results in rejection', async () 
 
 test('non-Error thrown by script results in rejection', async () => {
     const vm = new VirtualMachine();
+    // lk: Since this test uses a mocked iframe, test in forced browser mode.
+    vm.runtime.testing.forceBrowserMode = true;
+
     setScript('https://turbowarp.org/throws.js', () => {
         // eslint-disable-next-line no-throw-literal
         throw 'oops';
@@ -228,6 +237,10 @@ test('non-Error thrown by script results in rejection', async () => {
 test('data: URLs are not included in error messages', async () => {
     const vm = new VirtualMachine();
     const throwsURL = 'data:application/javascript,throw%20new%20Error()';
+
+    // lk: Since this test uses a mocked iframe, test in forced browser mode.
+    vm.runtime.testing.forceBrowserMode = true;
+
     setScript(throwsURL, () => {
         throw new Error('Something went wrong');
     });

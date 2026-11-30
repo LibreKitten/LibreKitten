@@ -1006,7 +1006,7 @@ test('getAllVariableAndListReferences returns broadcast when we tell it to', () 
     assert.strictEqual(varListRefs['mock broadcast message id'][0].referencingField.value, 'my message');
 });
 
-test('lk: findParentBlockOfType', t => {
+test('lk: findParentBlockOfType', () => {
     const b = new Blocks(new Runtime());
     b.createBlock({
         id: 'foo',
@@ -1032,15 +1032,14 @@ test('lk: findParentBlockOfType', t => {
         topLevel: false
     });
     const block = b.findParentBlockOfType('TEST_STACK', 'bar');
-    t.type(block, 'object');
+    assert.strictEqual(typeof block, 'object');
     const notBlock = b.findParentBlockOfType('TEST_STACK', '?');
-    t.type(notBlock, 'null');
+    assert.ok(notBlock === null);
     const notParentBlock = b.findParentBlockOfType('?', 'bar');
-    t.type(notParentBlock, 'null');
-    t.end();
+    assert.ok(notParentBlock === null);
 });
 
-test('lk: findParentBlock', t => {
+test('lk: findParentBlock', () => {
     const b = new Blocks(new Runtime());
     b.createBlock({
         id: 'foo',
@@ -1066,13 +1065,12 @@ test('lk: findParentBlock', t => {
         topLevel: false
     });
     const block = b.findParentBlock('bar');
-    t.type(block, 'object');
-    const notBlock = b.findParentBlockOfType('?');
-    t.type(notBlock, 'null');
-    t.end();
+    assert.strictEqual(typeof block, 'object');
+    const notBlock = b.findParentBlock('?');
+    assert.ok(notBlock === null, 'using id of non-existent block must return null');
 });
 
-test('lk: findParentBlock should return correct parent', t => {
+test('lk: findParentBlock should return correct parent', () => {
     const b = new Blocks(new Runtime());
     b.createBlock({
         id: 'foo',
@@ -1098,11 +1096,10 @@ test('lk: findParentBlock should return correct parent', t => {
         topLevel: false
     });
     const block = b.findParentBlock('bar');
-    t.type(block, 'null');
-    t.end();
+    assert.ok(block === null);
 });
 
-test('lk: findParentBlock should find the parent block in a child stack', t => {
+test('lk: findParentBlock should find the parent block in a child stack', () => {
     const b = new Blocks(new Runtime());
     b.createBlock({
         id: 'foo',
@@ -1137,6 +1134,5 @@ test('lk: findParentBlock should find the parent block in a child stack', t => {
         topLevel: false
     });
     const block = b.findParentBlock('baz');
-    t.type(block, 'object');
-    t.end();
+    assert.strictEqual(typeof block, 'object');
 });
