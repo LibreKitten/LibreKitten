@@ -44,7 +44,7 @@ test('buttons', () => {
     });
     
     const xml = vm.runtime.getBlocksXML();
-    t.equal(xml.length - defaultLength, 1);
+    assert.strictEqual(xml.length - defaultLength, 1);
 
     const parsed = htmlparser.parseDOM(xml[defaultLength].xml, {
         decodeEntities: true

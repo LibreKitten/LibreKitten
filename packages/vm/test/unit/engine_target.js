@@ -288,7 +288,7 @@ test('duplicateVariable creates a new variable with a new ID by default', () => 
     assert.strictEqual(newVariable.constructor, originalVariable.constructor);
 
     // Duplicate variable should share its hidden class with the original
-    t.equal(newVariable.constructor, originalVariable.constructor);
+    assert.strictEqual(newVariable.constructor, originalVariable.constructor);
 
     // Modifying one variable should not modify the other
     newVariable.value = 15;

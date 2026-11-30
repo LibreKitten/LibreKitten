@@ -43,7 +43,8 @@ test('importing sb3 project with monitors', (t, done) => {
         assert.strictEqual(monitorRecord.sliderMin, 0);
         assert.strictEqual(monitorRecord.sliderMax, 100);
         assert.strictEqual(monitorRecord.isDiscrete, true); // The default if not present
-        assert.strictEqual(monitorRecord.x, 90); // lk: Due to an offset because of the stage size, this was changed to 90.
+        // lk: Due to an offset because of the stage size, this was changed to 90.
+        assert.strictEqual(monitorRecord.x, 90);
         assert.strictEqual(monitorRecord.y, 62);
         // Height and width are only used for list monitors and should default to 0
         // for all other monitors
