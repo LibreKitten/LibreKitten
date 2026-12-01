@@ -1,9 +1,10 @@
 const htmlparser = require('htmlparser2');
-const {test} = require('tap');
+const {test} = require('node:test');
+const assert = require('node:assert');
 const VirtualMachine = require('../../src/virtual-machine');
 const BlockType = require('../../src/extension-support/block-type');
 
-test('Label blocks', t => {
+test('Label blocks', () => {
     const vm = new VirtualMachine();
 
     // lk: account for default core extensions
@@ -23,23 +24,21 @@ test('Label blocks', t => {
     });
 
     const xmlList = vm.runtime.getBlocksXML();
-    t.equal(xmlList.length - defaultLength, 1);
+    assert.strictEqual(xmlList.length - defaultLength, 1);
 
     const parsedXML = htmlparser.parseDOM(xmlList[defaultLength].xml);
     // Expecting something like this:
     // <category name="Label Test" id="testlabel" colour="#0FBD8C" secondaryColour="#0DA57A">
     //   <label text="&lt;&gt;&amp;&quot;&apos;"></label>
     // </category>
-    t.equal(parsedXML.length, 1);
+    assert.strictEqual(parsedXML.length, 1);
 
     const category = parsedXML[0];
-    t.equal(category.name, 'category');
-    t.equal(category.children.length, 1);
+    assert.strictEqual(category.name, 'category');
+    assert.strictEqual(category.children.length, 1);
 
     const label = category.children[0];
-    t.equal(label.name, 'label');
-    t.equal(label.children.length, 0);
-    t.equal(label.attribs.text, 'test &lt;&gt;&amp;&quot;&apos;');
-
-    t.end();
+    assert.strictEqual(label.name, 'label');
+    assert.strictEqual(label.children.length, 0);
+    assert.strictEqual(label.attribs.text, 'test &lt;&gt;&amp;&quot;&apos;');
 });

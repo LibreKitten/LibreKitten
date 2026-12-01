@@ -1,5 +1,7 @@
+const {test} = require('node:test');
+const assert = require('node:assert');
+
 const path = require('path');
-const test = require('tap').test;
 const makeTestStorage = require('../fixtures/make-test-storage');
 const readFileToBuffer = require('../fixtures/readProjectFile').readFileToBuffer;
 const VirtualMachine = require('../../src/index');
@@ -10,7 +12,7 @@ const project = readFileToBuffer(projectUri);
 
 const EXAMPLE_UUID = '7f14d08d-4ef8-47ec-b90f-864b4b1ec5ec';
 
-test('server smoke test', t => {
+test('server smoke test', () => new Promise(resolve => {
     const vm = new VirtualMachine();
     vm.attachStorage(makeTestStorage());
 
@@ -20,24 +22,22 @@ test('server smoke test', t => {
             contentObject = JSON.parse(content);
         } catch {
             vm.quit();
-            t.fail('Failed to parse returned content.');
-            t.end();
-            return;
+            assert.fail('Failed to parse returned content.');
         }
 
-        t.equal(contentObject.page, '/seek-his-wisdom');
-        t.equal(contentObject.ipAddress, '0.0.0.0');
-        t.ok(contentObject.requestMethodIsGET);
-        t.equal(JSON.stringify(contentObject.requestHeaders), '{"testingTesting":123}');
-        t.equal(contentObject.requestData, 'Hello Librekitty. I request your wisdom.');
+        assert.strictEqual(contentObject.page, '/seek-his-wisdom');
+        assert.strictEqual(contentObject.ipAddress, '0.0.0.0');
+        assert.ok(contentObject.requestMethodIsGET);
+        assert.strictEqual(JSON.stringify(contentObject.requestHeaders), '{"testingTesting":123}');
+        assert.strictEqual(contentObject.requestData, 'Hello Librekitty. I request your wisdom.');
 
-        t.equal(mime, 'application/json');
-        t.equal(status, 418);
-        t.equal(extraHeaders, '{"theLibrekittyKnowsAll": true}');
-        t.equal(requestId, EXAMPLE_UUID);
+        assert.strictEqual(mime, 'application/json');
+        assert.strictEqual(status, 418);
+        assert.strictEqual(extraHeaders, '{"theLibrekittyKnowsAll": true}');
+        assert.strictEqual(requestId, EXAMPLE_UUID);
 
         vm.quit();
-        t.end();
+        resolve();
     });
 
     vm.start();
@@ -56,4 +56,4 @@ test('server smoke test', t => {
             EXAMPLE_UUID
         );
     });
-});
+}));
