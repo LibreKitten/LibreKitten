@@ -1,10 +1,13 @@
 // lk: Extensions for vertical expandable blocks in LibreKitten's fork of scratch-blocks.
 'use strict';
 
-goog.provide('Blockly.ScratchBlocks.ExpandableExtensions');
+import Blockly from '../core/blockly_namespace.js';
 
-goog.require('Blockly.Colours');
-goog.require('Blockly.constants');
+import '../core/colours.js';
+import '../core/constants.js';
+
+Blockly.ScratchBlocks = Blockly.ScratchBlocks || {};
+Blockly.ScratchBlocks.ExpandableExtensions = Blockly.ScratchBlocks.ExpandableExtensions || {};
 
 // CONSTANTS //
 

@@ -1,5 +1,7 @@
+const {test} = require('node:test');
+const assert = require('node:assert');
+
 const path = require('path');
-const test = require('tap').test;
 const makeTestStorage = require('../fixtures/make-test-storage');
 const readFileToBuffer = require('../fixtures/readProjectFile').readFileToBuffer;
 const VirtualMachine = require('../../src/index');
@@ -10,15 +12,15 @@ const project = readFileToBuffer(projectUri);
 
 const EXAMPLE_UUID = '7f14d08d-4ef8-47ec-b90f-864b4b1ec5ec';
 
-test('when page not found responds to invalid page', t => {
+test('when page not found responds to invalid page', () => new Promise(resolve => {
     const vm = new VirtualMachine();
     vm.attachStorage(makeTestStorage());
 
     vm.runtime.on(Runtime.SERVER_RESPONSE, content => {
-        t.equal(content, 'false');
+        assert.equal(content, 'false');
 
         vm.quit();
-        t.end();
+        resolve();
     });
 
     vm.start();
@@ -37,17 +39,17 @@ test('when page not found responds to invalid page', t => {
             EXAMPLE_UUID
         );
     });
-});
+}));
 
-test('when page not found must not respond on valid page', t => {
+test('when page not found must not respond on valid page', () => new Promise(resolve => {
     const vm = new VirtualMachine();
     vm.attachStorage(makeTestStorage());
 
     vm.runtime.on(Runtime.SERVER_RESPONSE, content => {
-        t.equal(content, 'true');
+        assert.equal(content, 'true');
 
         vm.quit();
-        t.end();
+        resolve();
     });
 
     vm.start();
@@ -66,4 +68,4 @@ test('when page not found must not respond on valid page', t => {
             EXAMPLE_UUID
         );
     });
-});
+}));

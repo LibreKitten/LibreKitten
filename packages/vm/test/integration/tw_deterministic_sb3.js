@@ -1,17 +1,16 @@
-// lk: Just skip this for now, this is most likely because of modifiedAt.
+// lk: Just skip this, this is because of modifiedAt.
 /*
-const {test} = require('tap');
+const {test} = require('node:test');
+const assert = require('node:assert');
 const VM = require('../../src/virtual-machine');
 
-test('saveProjectSb3 is deterministic over time', t => {
+test('saveProjectSb3 is deterministic over time', async () => {
     const vm = new VM();
-    Promise.all([
+    const [a, b] = await Promise.all([
         vm.saveProjectSb3('nodebuffer'),
         // Zip modification time is only accurate to the second
         new Promise(resolve => setTimeout(resolve, 1000)).then(() => vm.saveProjectSb3('nodebuffer'))
-    ]).then(([a, b]) => {
-        t.same(a, b);
-        t.end();
-    });
+    ]);
+    assert.deepEqual(a, b);
 });
 */

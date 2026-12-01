@@ -1,8 +1,9 @@
-const {test} = require('tap');
+const {test} = require('node:test');
+const assert = require('node:assert');
 const VirtualMachine = require('../../src/virtual-machine');
 const BlockType = require('../../src/extension-support/block-type');
 
-test('does not duplicate', t => {
+test('does not duplicate', () => {
     const vm = new VirtualMachine();
 
     // lk: account for default core extensions
@@ -29,14 +30,13 @@ test('does not duplicate', t => {
     });
 
     const blocks = vm.runtime.getBlocksJSON();
-    t.same(
+    assert.deepEqual(
         blocks[defaultLength].extensions,
         ['from_extension', 'default_extension_colors', 'scratch_extension', 'something_invalid']
     );
-    t.end();
 });
 
-test('block icon', t => {
+test('block icon', () => {
     const vm = new VirtualMachine();
 
     // lk: account for default core extensions
@@ -78,19 +78,21 @@ test('block icon', t => {
     });
 
     const blocks = vm.runtime.getBlocksJSON();
-    t.same(blocks[defaultLength].extensions, ['from_extension', 'default_extension_colors']);
-    t.same(blocks[defaultLength + 1].extensions, ['from_extension', 'default_extension_colors']);
-    t.same(blocks[defaultLength + 2].extensions, ['from_extension', 'default_extension_colors', 'scratch_extension']);
-    t.same(blocks[defaultLength + 3].extensions, ['from_extension', 'default_extension_colors', 'scratch_extension']);
-    t.same(
+    assert.deepEqual(blocks[defaultLength].extensions,
+        ['from_extension', 'default_extension_colors']);
+    assert.deepEqual(blocks[defaultLength + 1].extensions,
+        ['from_extension', 'default_extension_colors']);
+    assert.deepEqual(blocks[defaultLength + 2].extensions,
+        ['from_extension', 'default_extension_colors', 'scratch_extension']);
+    assert.deepEqual(blocks[defaultLength + 3].extensions,
+        ['from_extension', 'default_extension_colors', 'scratch_extension']);
+    assert.deepEqual(
         blocks[defaultLength + 4].extensions,
         ['from_extension', 'default_extension_colors', 'scratch_extension', 'colours_sensing']
     );
-
-    t.end();
 });
 
-test('category icon', t => {
+test('category icon', () => {
     const vm = new VirtualMachine();
 
     // lk: account for default core extensions
@@ -111,11 +113,11 @@ test('category icon', t => {
     });
 
     const blocks = vm.runtime.getBlocksJSON();
-    t.same(blocks[defaultLength].extensions, ['from_extension', 'default_extension_colors', 'scratch_extension']);
-    t.end();
+    assert.deepEqual(blocks[defaultLength].extensions,
+        ['from_extension', 'default_extension_colors', 'scratch_extension']);
 });
 
-test('category color', t => {
+test('category color', () => {
     const vm = new VirtualMachine();
 
     // lk: account for default core extensions
@@ -137,11 +139,10 @@ test('category color', t => {
     });
 
     const blocks = vm.runtime.getBlocksJSON();
-    t.same(blocks[defaultLength].extensions, ['from_extension', 'scratch_extension']);
-    t.end();
+    assert.deepEqual(blocks[defaultLength].extensions, ['from_extension', 'scratch_extension']);
 });
 
-test('category color', t => {
+test('category color', () => {
     const vm = new VirtualMachine();
 
     // lk: account for default core extensions
@@ -166,7 +167,6 @@ test('category color', t => {
     });
 
     const blocks = vm.runtime.getBlocksJSON();
-    t.same(blocks[defaultLength].extensions, ['from_extension', 'default_extension_colors']);
-    t.same(blocks[defaultLength + 1].extensions, ['from_extension']);
-    t.end();
+    assert.deepEqual(blocks[defaultLength].extensions, ['from_extension', 'default_extension_colors']);
+    assert.deepEqual(blocks[defaultLength + 1].extensions, ['from_extension']);
 });

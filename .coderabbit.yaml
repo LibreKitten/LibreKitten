@@ -29,7 +29,7 @@ reviews:
     - path: "packages/vm/src/**"
       instructions: "This package has a test suite runnable via `pnpm test` inside the folder. When reviewing logic changes, consider whether the existing tests would cover them, and suggest test cases where gaps are apparent."
     - path: "packages/blocks/**"
-      instructions: "This codebase uses a horrendously outdated version of JavaScript with the Closure Library, mandated by the Google Closure Compiler. It is based on TurboWarp's fork of Scratch's scratch-blocks, which itself is a fork of an outdated version of Blockly."
+      instructions: "A majority of this JavaScript codebase uses a pre-classes coding style with the Closure Library. It does NOT use the Closure Compiler, and more modern coding styles can be used; it was migrated to ES modules by TurboWarp. It is based on TurboWarp's fork of an older version of Scratch's scratch-blocks, which itself is a fork of an old version of Blockly."
 
 chat:
   auto_reply: true
