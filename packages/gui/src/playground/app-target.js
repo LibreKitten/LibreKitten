@@ -1,4 +1,5 @@
 import {createRoot} from 'react-dom/client';
+import {setAppElement} from '../lib/lk-modal-app-element.js';
 
 // lk: Allow forcing the startup error screen, so we can debug and edit it more easily.
 const searchParams = new URLSearchParams(window.location.search);
@@ -15,6 +16,8 @@ const appTarget = document.getElementById('app');
 while (appTarget.firstChild) {
     appTarget.removeChild(appTarget.firstChild);
 }
+
+setAppElement(appTarget);
 
 const render = children => {
     const root = createRoot(appTarget);
