@@ -116,6 +116,9 @@ import './blocks_vertical/vertical_extensions.js';
 import './msg/messages.js';
 import './msg/scratch_msgs.js';
 
+// LibreKitten blocks:
+import './blocks_vertical/resources.js';
+
 window.Blockly = Blockly;
 
 export default Blockly;
