@@ -1,6 +1,7 @@
 {
   "name": "@turbowarp/scratch-storage",
   "version": "2.2.0",
+  "private": true,
   "description": "Load and store project and asset files for Scratch 3.0",
   "license": "BSD-3-Clause",
   "homepage": "https://github.com/TurboWarp/scratch-storage#readme",
@@ -12,7 +13,7 @@
   "browser": "./dist/web/scratch-storage.js",
   "scripts": {
     "prepublishOnly": "npm run build",
-    "build": "webpack --progress --colors --bail",
+    "build": "webpack --progress --bail",
     "test": "npm run test:lint && npm run test:unit && npm run test:integration",
     "test:lint": "eslint .",
     "test:integration": "node --require ./test/setup.js --test \"test/integration/*.test.js\"",
@@ -28,23 +29,10 @@
     "worker-loader": "^2.0.0"
   },
   "devDependencies": {
-    "@babel/core": "7.14.8",
-    "@babel/plugin-transform-runtime": "7.21.0",
-    "@babel/polyfill": "7.12.1",
-    "@babel/preset-env": "7.14.8",
-    "babel-eslint": "10.1.0",
-    "babel-loader": "8.0.6",
     "eslint": "8.55.0",
     "eslint-config-scratch": "9.0.3",
     "eslint-plugin-react": "7.33.2",
     "file-loader": "4.1.0",
-    "json": "^9.0.4",
-    "webpack": "4.47.0",
-    "webpack-cli": "3.1.2"
-  },
-  "overrides": {
-    "webpack@4.47.0": {
-      "terser-webpack-plugin": "^4.2.3"
-    }
+    "json": "^9.0.4"
   }
 }

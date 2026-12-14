@@ -1,4 +1,5 @@
 const path = require('path');
+const {SwcMinifyWebpackPlugin} = require('swc-minify-webpack-plugin');
 
 const base = {
     mode: process.env.NODE_ENV === 'production' ? 'production' : 'development',
@@ -10,24 +11,25 @@ const base = {
                     path.resolve('src')
                 ],
                 test: /\.js$/,
-                loader: 'babel-loader',
+                loader: 'swc-loader',
                 options: {
-                    plugins: [
-                        '@babel/plugin-transform-runtime'
-                    ],
-                    presets: [
-                        ['@babel/preset-env']
-                    ],
-                    // Consider a file a "module" if import/export statements are present, or else consider it a
-                    // "script". Fixes "Cannot assign to read only property 'exports'" when using
-                    // @babel/plugin-transform-runtime with CommonJS files.
-                    sourceType: 'unambiguous'
+                    jsc: {
+                        target: 'es2020'
+                    }
                 }
             },
             {
                 test: /\.(png|svg|wav)$/,
                 loader: 'arraybuffer-loader'
             }
+        ]
+    },
+    optimization: {
+        minimizer: [
+            new SwcMinifyWebpackPlugin({
+                compress: true,
+                mangle: true
+            })
         ]
     },
     plugins: []
